@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-busshi
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.busshicommodityobservatory.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-busshi")
+  (:iri-base "https://itonami.cloud/ns/busshi-commodity-observatory#")
+
+  (class :busshi-commodity-observatory/CommodityMaterial
+    (:extends [:kotoba/Resource])
+    (:implements [:busshi-commodity-observatory/DomainGovernedArtifact])
+    (:primary-key :busshi-commodity-observatory/entityId)
+    (:required [:busshi-commodity-observatory/entityId :busshi-commodity-observatory/materialName :busshi-commodity-observatory/materialRomaji :busshi-commodity-observatory/commodityClass :busshi-commodity-observatory/isRepresentative :busshi-commodity-observatory/lastObservedAt])
+    (:invariant "Every CommodityMaterial must have exactly one commodityClass from the set {precious-metal, rare-metal, energy, agricultural-softs}.")
+    (:meaning "Classification taxonomy for commodity materials"))
+
+  (class :busshi-commodity-observatory/SupplyConcentrationObservation
+    (:extends [:kotoba/Resource])
+    (:implements [:busshi-commodity-observatory/DomainGovernedArtifact])
+    (:primary-key :busshi-commodity-observatory/entityId)
+    (:required [:busshi-commodity-observatory/entityId :busshi-commodity-observatory/hhiScore :busshi-commodity-observatory/observedRegion :busshi-commodity-observatory/observationTimestamp :busshi-commodity-observatory/isResilienceMapEntry :busshi-commodity-observatory/generationDepth])
+    (:invariant "All SupplyConcentrationObservation, ResilienceAssessment, and SocialPublicationRecord instances must have isObservationOnly = true.")
+    (:meaning "Constitutional guard G1 — busshi never trades, never extracts, never forecasts"))
+
+  (class :busshi-commodity-observatory/ResilienceAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:busshi-commodity-observatory/DomainGovernedArtifact])
+    (:primary-key :busshi-commodity-observatory/entityId)
+    (:required [:busshi-commodity-observatory/entityId :busshi-commodity-observatory/riskScore :busshi-commodity-observatory/assessmentTimestamp :busshi-commodity-observatory/isObservationOnly :busshi-commodity-observatory/riskAxisVersion :busshi-commodity-observatory/routedToResilience])
+    (:invariant "SupplyConcentrationObservation.isResilienceMapEntry must always be true; no observation may be used as a trade target.")
+    (:meaning "Constitutional guard G2 — resilience/de-monopolization map, never a target-list"))
+
+  (class :busshi-commodity-observatory/KotobaDatomEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:busshi-commodity-observatory/DomainGovernedArtifact])
+    (:primary-key :busshi-commodity-observatory/entityId)
+    (:required [:busshi-commodity-observatory/entityId :busshi-commodity-observatory/datomAttribute :busshi-commodity-observatory/datomValue :busshi-commodity-observatory/datomTimestamp :busshi-commodity-observatory/isAggregate :busshi-commodity-observatory/sourceComponent])
+    (:invariant "KotobaDatomEntry.isAggregate must always be true; no Datom may expose individual transaction-level data.")
+    (:meaning "Constitutional guard G5 — aggregate posture"))
+
+  (class :busshi-commodity-observatory/SocialPublicationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:busshi-commodity-observatory/DomainGovernedArtifact])
+    (:primary-key :busshi-commodity-observatory/entityId)
+    (:required [:busshi-commodity-observatory/entityId :busshi-commodity-observatory/publicationTitle :busshi-commodity-observatory/publishedAt :busshi-commodity-observatory/isObservationOnly :busshi-commodity-observatory/publicationChannel :busshi-commodity-observatory/reviewStatus])
+    (:invariant "SupplyConcentrationObservation.generationDepth must be in range [0, 2]; depth beyond grandchild is not tracked.")
+    (:meaning "Multi-generational (子・孫) risk tracking boundary"))
+
+  (class :busshi-commodity-observatory/IeFlowState
+    (:extends [:kotoba/Resource])
+    (:implements [:busshi-commodity-observatory/DomainGovernedArtifact])
+    (:primary-key :busshi-commodity-observatory/entityId)
+    (:required [:busshi-commodity-observatory/entityId :busshi-commodity-observatory/flowStage :busshi-commodity-observatory/flowTimestamp :busshi-commodity-observatory/isObservationOnly :busshi-commodity-observatory/pipelineDepth :busshi-commodity-observatory/meshComponentId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The state of an information-exchange flow within the busshi observatory, tracking observation pipeline progression."))
+
+  (relation :busshi-commodity-observatory/commodityHasObservation
+    (:from :busshi-commodity-observatory/CommodityMaterial)
+    (:to :busshi-commodity-observatory/SupplyConcentrationObservation)
+    (:foreign-key :busshi-commodity-observatory/entityId))
+
+  (relation :busshi-commodity-observatory/observationInformsAssessment
+    (:from :busshi-commodity-observatory/SupplyConcentrationObservation)
+    (:to :busshi-commodity-observatory/ResilienceAssessment)
+    (:foreign-key :busshi-commodity-observatory/entityId))
+
+  (relation :busshi-commodity-observatory/assessmentRecordedAsDatom
+    (:from :busshi-commodity-observatory/ResilienceAssessment)
+    (:to :busshi-commodity-observatory/KotobaDatomEntry)
+    (:foreign-key :busshi-commodity-observatory/entityId))
+
+  (relation :busshi-commodity-observatory/datomFeedsPublication
+    (:from :busshi-commodity-observatory/KotobaDatomEntry)
+    (:to :busshi-commodity-observatory/SocialPublicationRecord)
+    (:foreign-key :busshi-commodity-observatory/entityId))
+
+  (relation :busshi-commodity-observatory/flowTracksObservation
+    (:from :busshi-commodity-observatory/IeFlowState)
+    (:to :busshi-commodity-observatory/SupplyConcentrationObservation)
+    (:foreign-key :busshi-commodity-observatory/entityId))
+
+  (action :busshi-commodity-observatory/record-commodity-observation
+    (:target :busshi-commodity-observatory/SupplyConcentrationObservation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new bounded, observation-only supply-concentration record for a commodity material. Enforces G1 (never trades) and G2 (resilience map, never target-list)."))
+
+  (action :busshi-commodity-observatory/compute-resilience-assessment
+    (:target :busshi-commodity-observatory/ResilienceAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Derives a multi-generational wellbecoming-risk assessment from linked observations. Observation-only; never produces a forecast."))
+
+  (action :busshi-commodity-observatory/emit-kotoba-datom
+    (:target :busshi-commodity-observatory/KotobaDatomEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new Datom fact to the kotoba log, mirroring an assertion about a commodity or observation into the Datomic/Datalog store."))
+
+  (action :busshi-commodity-observatory/publish-observation-artifact
+    (:target :busshi-commodity-observatory/SocialPublicationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a social-publication record from approved Datom entries, governed by the social-publication dependency. Observation-only output."))
+
+  (action :busshi-commodity-observatory/advance-ie-flow-state
+    (:target :busshi-commodity-observatory/IeFlowState)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the information-exchange flow to the next pipeline stage (ingest → analyze → route → publish)."))
+
+)
