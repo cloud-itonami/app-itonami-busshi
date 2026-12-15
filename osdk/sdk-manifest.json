@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-busshi-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiBusshi",
+  "ontologySha256": "614cd931530f2ef0264787cbd887e84e0af5dbc8a9991789987d2a479ba19802",
+  "ontologyMetadataSha256": "6605d0a7058122fb72b4da3ffc1b36053c723d41f8ec3deb21daf92f555fde1b",
+  "sdkTreeSha256": "23490d70949b3ea78ccee26f47a2b7845a90eae4d023338600bfa4d6d34e539b",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "1d81c78c7a59e41c4ee4e2ba0da27b5548ce009fd012815b5b8cd3dfcf555f49"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "67bc9d64070d274f5750bc609ddb745b3cde838dd336c02fe0e502e7abba13d7"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "9dc96067adfb8f6948c423b3fa8f54d92db39aa3c0e4bc050527f21303022dc6"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceIeFlowState.ts",
+      "sha256": "0807da02899b37f1414734b77bd83d8ce99a978a4e0ec85abd880c0b64ba0259"
+    },
+    {
+      "path": "sdk/ontology/actions/computeResilienceAssessment.ts",
+      "sha256": "e3beda90ed39c2e95ad3d3b629789700ce61d32c60177d2e99e04128ef647e24"
+    },
+    {
+      "path": "sdk/ontology/actions/emitKotobaDatom.ts",
+      "sha256": "db1d695efc6db77022d1d19a221f91a24dae8901db42e5d7d03442b575c78daf"
+    },
+    {
+      "path": "sdk/ontology/actions/publishObservationArtifact.ts",
+      "sha256": "c413ea41a3e8379c5bd2dc5f3b114c04f9a00340918e30aba58c18824a122f34"
+    },
+    {
+      "path": "sdk/ontology/actions/recordCommodityObservation.ts",
+      "sha256": "3c845abf08a721f971943a1a12ddf5d3d0bfd86b282081fee7357066647cb44d"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "de4d9563b91b2b41303cd5e791548daca73cc7e112ec29db56135c9c198f11ad"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "66a92cd0802eba61ed5ee98aac2461f62a45211bebcc8d280fad1b6f057f8b72"
+    },
+    {
+      "path": "sdk/ontology/objects/CommodityMaterial.ts",
+      "sha256": "4fd78f9ab17a80b8c6b05d20d55e569080e9a70c944cee0da51a1a8593706efd"
+    },
+    {
+      "path": "sdk/ontology/objects/IeFlowState.ts",
+      "sha256": "cada227d175a45dab38c993952ada10374fc2cdf9c47dc8e19e1d093233955e4"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaDatomEntry.ts",
+      "sha256": "03856edef075b4f13859ae6a3bc96516daa3a9df16a06298261c0640f84dbadd"
+    },
+    {
+      "path": "sdk/ontology/objects/ResilienceAssessment.ts",
+      "sha256": "937f3d3474dd1ae4733265bb87bd83c1e1668c541f41757e57ca28b00d0fd4ba"
+    },
+    {
+      "path": "sdk/ontology/objects/SocialPublicationRecord.ts",
+      "sha256": "6622deec648ca920971695e9530184d9669682730854c72a27c8124b5963357d"
+    },
+    {
+      "path": "sdk/ontology/objects/SupplyConcentrationObservation.ts",
+      "sha256": "dad008f34738f95a620c8628802995e1aa527925e282bdcd055985e3a28269f5"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
