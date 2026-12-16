@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordCommodityObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    concentrationTrend: {
+      displayName: 'ConcentrationTrend';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,12 +47,6 @@ export namespace recordCommodityObservation {
       nullable: false;
       type: 'string';
     };
-    generationDepth: {
-      displayName: 'GenerationDepth';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,23 +59,35 @@ export namespace recordCommodityObservation {
       nullable: false;
       type: 'double';
     };
-    isResilienceMapEntry: {
-      displayName: 'IsResilienceMapEntry';
+    isObservationOnly: {
+      displayName: 'IsObservationOnly';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    observationTimestamp: {
-      displayName: 'ObservationTimestamp';
+    observedAt: {
+      displayName: 'ObservedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
-    observedRegion: {
-      displayName: 'ObservedRegion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    topSupplierCount: {
+      displayName: 'TopSupplierCount';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,13 @@ export namespace recordCommodityObservation {
   };
 
   /**
-   * Creates a new bounded, observation-only supply-concentration record for a commodity material. Enforces G1 (never trades) and G2 (resilience map, never target-list).
+   * Records a new supply concentration observation for a commodity material, enforcing observation-only constitutional constraints (G1).
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly concentrationTrend: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,17 +119,19 @@ export namespace recordCommodityObservation {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generationDepth?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly hhiScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly isResilienceMapEntry?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isObservationOnly?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly observationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly observedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly observedRegion: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly topSupplierCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace recordCommodityObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new bounded, observation-only supply-concentration record for a commodity material. Enforces G1 (never trades) and G2 (resilience map, never target-list).
+     * Records a new supply concentration observation for a commodity material, enforcing observation-only constitutional constraints (G1).
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordCommodityObservation.Params,
@@ -132,29 +156,32 @@ export namespace recordCommodityObservation {
 }
 
 /**
- * Creates a new bounded, observation-only supply-concentration record for a commodity material. Enforces G1 (never trades) and G2 (resilience map, never target-list).
+ * Records a new supply concentration observation for a commodity material, enforcing observation-only constitutional constraints (G1).
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} concentrationTrend
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [generationDepth]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"double">} hhiScore
- * @param {ActionParam.PrimitiveType<"boolean">} [isResilienceMapEntry]
- * @param {ActionParam.PrimitiveType<"timestamp">} observationTimestamp
- * @param {ActionParam.PrimitiveType<"string">} observedRegion
+ * @param {ActionParam.PrimitiveType<"boolean">} [isObservationOnly]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [observedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} topSupplierCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordCommodityObservation extends ActionDefinition<recordCommodityObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordCommodityObservation';
-    description: 'Creates a new bounded, observation-only supply-concentration record for a commodity material. Enforces G1 (never trades) and G2 (resilience map, never target-list).';
+    description: 'Records a new supply concentration observation for a commodity material, enforcing observation-only constitutional constraints (G1).';
     displayName: 'Record Commodity Observation';
     modifiedEntities: {
       SupplyConcentrationObservation: {

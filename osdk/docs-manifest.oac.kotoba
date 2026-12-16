@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-busshi
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.busshicommodityobservatory.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-busshi")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 9045)
+    (:md/sha256 "21a1ba22006e98fb90c9d57891723276a11f46873cf62db22d70ad8671c688c1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 1915)
+    (:md/sha256 "2f5ce729e5b870f6d2d3a95230e5a973c1e4c0f05b19178f27f3eb19aafa7292"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2206)
+    (:md/sha256 "f9b19ff0ef8e4780709c1e973fd9bb4eeca8818acddac42c73f8e02f836ba656"))
+
+)

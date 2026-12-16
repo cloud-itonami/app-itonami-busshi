@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-busshi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objCommodityMaterial = defineObject({
   apiName: "CommodityMaterial",
-  displayName: "Commodity Material (物資)",
-  pluralDisplayName: "Commodity Material (物資)s",
-  description: "A canonical commodity or raw-materials entity keyed on the material, classified by commodity class (precious-metal, rare-metal, energy, agricultural-softs).",
+  displayName: "Commodity Material",
+  pluralDisplayName: "Commodity Materials",
+  description: "A tracked commodity or raw material (gold, silver, rare metals, energy, agricultural softs) keyed on material identity.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     materialName: str(),
-    materialRomaji: str(),
-    commodityClass: str(),
-    isRepresentative: bool(),
+    materialCategory: str(),
+    isicCode: str(),
+    observationCount: int(),
     lastObservedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +155,24 @@ export const objSupplyConcentrationObservation = defineObject({
   apiName: "SupplyConcentrationObservation",
   displayName: "Supply Concentration Observation",
   pluralDisplayName: "Supply Concentration Observations",
-  description: "A bounded, observation-only record of supply concentration metrics for a commodity material, never a trade signal or target-list entry.",
+  description: "A bounded, observation-only record of supply concentration metrics for a commodity material — never a trade signal or target-list entry.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     hhiScore: dbl(),
-    observedRegion: str(),
-    observationTimestamp: ts(),
-    isResilienceMapEntry: bool(),
-    generationDepth: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    topSupplierCount: int(),
+    concentrationTrend: str(),
+    observedAt: ts(),
+    isObservationOnly: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,23 +180,26 @@ export const objSupplyConcentrationObservation = defineObject({
 
 export const objResilienceAssessment = defineObject({
   apiName: "ResilienceAssessment",
-  displayName: "Resilience Assessment (強靭性評価)",
-  pluralDisplayName: "Resilience Assessment (強靭性評価)s",
-  description: "A wellbecoming-risk assessment across generations, routed to the resilience plane; observation-only, never a forecast.",
+  displayName: "Resilience Assessment",
+  pluralDisplayName: "Resilience Assessments",
+  description: "A multi-generational (子・孫) wellbecoming risk assessment derived from supply concentration observations — a resilience map, never a target-list.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    riskScore: dbl(),
+    resilienceScore: dbl(),
+    generationDepth: int(),
+    riskAxis: str(),
     assessmentTimestamp: ts(),
-    isObservationOnly: bool(),
-    riskAxisVersion: str(),
-    routedToResilience: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isDeMonopolizationMap: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,7 +209,7 @@ export const objKotobaDatomEntry = defineObject({
   apiName: "KotobaDatomEntry",
   displayName: "Kotoba Datom Entry",
   pluralDisplayName: "Kotoba Datom Entrys",
-  description: "A single Datom fact in the kotoba log, representing an assertion about a commodity or observation.",
+  description: "A single Datom log entry emitted into the Kotoba mesh for cross-actor resilience routing.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -164,37 +217,16 @@ export const objKotobaDatomEntry = defineObject({
     entityId: str(),
     datomAttribute: str(),
     datomValue: str(),
-    datomTimestamp: ts(),
-    isAggregate: bool(),
-    sourceComponent: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSocialPublicationRecord = defineObject({
-  apiName: "SocialPublicationRecord",
-  displayName: "Social Publication Record (社会公開記録)",
-  pluralDisplayName: "Social Publication Record (社会公開記録)s",
-  description: "A published social-publication artifact derived from busshi observations, governed by the social-publication dependency.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    publicationTitle: str(),
-    publishedAt: ts(),
-    isObservationOnly: bool(),
-    publicationChannel: str(),
-    reviewStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    emittedAt: ts(),
+    meshTopic: str(),
+    isRoutedToResilience: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,32 +234,71 @@ export const objSocialPublicationRecord = defineObject({
 
 export const objIeFlowState = defineObject({
   apiName: "IeFlowState",
-  displayName: "IE Flow State (情報流状態)",
-  pluralDisplayName: "IE Flow State (情報流状態)s",
-  description: "The state of an information-exchange flow within the busshi observatory, tracking observation pipeline progression.",
+  displayName: "IE Flow State",
+  pluralDisplayName: "IE Flow States",
+  description: "State machine tracking the information-exchange flow lifecycle for busshi observation pipelines.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    flowStage: str(),
-    flowTimestamp: ts(),
-    isObservationOnly: bool(),
-    pipelineDepth: int(),
-    meshComponentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    currentState: str(),
+    previousState: str(),
+    transitionCount: int(),
+    lastTransitionAt: ts(),
+    isFlowActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCommodityHasObservation = defineLink({
-  apiName: "commodityHasObservation",
+export const objSocialPublicationRecord = defineObject({
+  apiName: "SocialPublicationRecord",
+  displayName: "Social Publication Record",
+  pluralDisplayName: "Social Publication Records",
+  description: "A record of aggregate resilience observations published through the social-publication pipeline for public-operations transparency.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    publicationTitle: str(),
+    publicationBody: str(),
+    publishedAt: ts(),
+    isAggregateOnly: bool(),
+    reviewStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkMaterialObservations = defineLink({
+  apiName: "materialObservations",
   one: {
     object: objCommodityMaterial,
+    metadata: {
+      apiName: "materialRecord",
+      displayName: "materialRecord",
+      pluralDisplayName: "materialRecord",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSupplyConcentrationObservation,
     metadata: {
       apiName: "observations",
       displayName: "observations",
@@ -235,31 +306,13 @@ export const linkCommodityHasObservation = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objSupplyConcentrationObservation,
-    metadata: {
-      apiName: "commodity",
-      displayName: "commodity",
-      pluralDisplayName: "commodity",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkObservationInformsAssessment = defineLink({
-  apiName: "observationInformsAssessment",
+export const linkObservationAssessment = defineLink({
+  apiName: "observationAssessment",
   one: {
     object: objSupplyConcentrationObservation,
-    metadata: {
-      apiName: "informedAssessments",
-      displayName: "informedAssessments",
-      pluralDisplayName: "informedAssessments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objResilienceAssessment,
     metadata: {
       apiName: "sourceObservation",
       displayName: "sourceObservation",
@@ -267,22 +320,22 @@ export const linkObservationInformsAssessment = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAssessmentRecordedAsDatom = defineLink({
-  apiName: "assessmentRecordedAsDatom",
-  one: {
+  toMany: {
     object: objResilienceAssessment,
     metadata: {
-      apiName: "datomEntries",
-      displayName: "datomEntries",
-      pluralDisplayName: "datomEntries",
+      apiName: "assessments",
+      displayName: "assessments",
+      pluralDisplayName: "assessments",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objKotobaDatomEntry,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAssessmentDatomEmission = defineLink({
+  apiName: "assessmentDatomEmission",
+  one: {
+    object: objResilienceAssessment,
     metadata: {
       apiName: "sourceAssessment",
       displayName: "sourceAssessment",
@@ -290,45 +343,22 @@ export const linkAssessmentRecordedAsDatom = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDatomFeedsPublication = defineLink({
-  apiName: "datomFeedsPublication",
-  one: {
+  toMany: {
     object: objKotobaDatomEntry,
     metadata: {
-      apiName: "publicationRecords",
-      displayName: "publicationRecords",
-      pluralDisplayName: "publicationRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSocialPublicationRecord,
-    metadata: {
-      apiName: "sourceDatom",
-      displayName: "sourceDatom",
-      pluralDisplayName: "sourceDatom",
+      apiName: "datomEntries",
+      displayName: "datomEntries",
+      pluralDisplayName: "datomEntries",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFlowTracksObservation = defineLink({
-  apiName: "flowTracksObservation",
+export const linkFlowStateObservations = defineLink({
+  apiName: "flowStateObservations",
   one: {
     object: objIeFlowState,
-    metadata: {
-      apiName: "trackedObservations",
-      displayName: "trackedObservations",
-      pluralDisplayName: "trackedObservations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSupplyConcentrationObservation,
     metadata: {
       apiName: "flowState",
       displayName: "flowState",
@@ -336,20 +366,98 @@ export const linkFlowTracksObservation = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objSupplyConcentrationObservation,
+    metadata: {
+      apiName: "observationsRef4",
+      displayName: "observationsRef4",
+      pluralDisplayName: "observationsRef4",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkAssessmentPublication = defineLink({
+  apiName: "assessmentPublication",
+  one: {
+    object: objResilienceAssessment,
+    metadata: {
+      apiName: "sourceAssessmentViaAssessmentPublication",
+      displayName: "sourceAssessmentViaAssessmentPublication",
+      pluralDisplayName: "sourceAssessmentViaAssessmentPublication",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSocialPublicationRecord,
+    metadata: {
+      apiName: "publications",
+      displayName: "publications",
+      pluralDisplayName: "publications",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "busshiCommodityObservatoryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "busshiCommodityObservatoryGovernedRecords",
+      displayName: "busshiCommodityObservatoryGovernedRecords",
+      pluralDisplayName: "busshiCommodityObservatoryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCommodityMaterial,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "busshiCommodityObservatoryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "busshiCommodityObservatoryDomainItems",
+      displayName: "busshiCommodityObservatoryDomainItems",
+      pluralDisplayName: "busshiCommodityObservatoryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCommodityMaterial,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRecordCommodityObservation = defineCreateObjectAction({
   objectType: objSupplyConcentrationObservation,
   apiName: "record-commodity-observation",
   displayName: "Record Commodity Observation",
-  description: "Creates a new bounded, observation-only supply-concentration record for a commodity material. Enforces G1 (never trades) and G2 (resilience map, never target-list).",
+  description: "Records a new supply concentration observation for a commodity material, enforcing observation-only constitutional constraints (G1).",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     hhiScore: reqDbl(),
-    observedRegion: reqStr(),
-    observationTimestamp: reqTs(),
+    topSupplierCount: reqInt(),
+    concentrationTrend: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,13 +470,13 @@ export const actionComputeResilienceAssessment = defineCreateObjectAction({
   objectType: objResilienceAssessment,
   apiName: "compute-resilience-assessment",
   displayName: "Compute Resilience Assessment",
-  description: "Derives a multi-generational wellbecoming-risk assessment from linked observations. Observation-only; never produces a forecast.",
+  description: "Computes a multi-generational resilience assessment from linked supply concentration observations, producing a de-monopolization map (G2).",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    riskScore: reqDbl(),
-    assessmentTimestamp: reqTs(),
-    isObservationOnly: reqBool(),
+    resilienceScore: reqDbl(),
+    generationDepth: reqInt(),
+    riskAxis: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,32 +489,13 @@ export const actionEmitKotobaDatom = defineCreateObjectAction({
   objectType: objKotobaDatomEntry,
   apiName: "emit-kotoba-datom",
   displayName: "Emit Kotoba Datom",
-  description: "Appends a new Datom fact to the kotoba log, mirroring an assertion about a commodity or observation into the Datomic/Datalog store.",
+  description: "Emits a Datom entry into the Kotoba mesh log for cross-actor resilience routing via the KSE topic.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     datomAttribute: reqStr(),
     datomValue: reqStr(),
-    datomTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishObservationArtifact = defineCreateObjectAction({
-  objectType: objSocialPublicationRecord,
-  apiName: "publish-observation-artifact",
-  displayName: "Publish Observation Artifact",
-  description: "Creates a social-publication record from approved Datom entries, governed by the social-publication dependency. Observation-only output.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    publicationTitle: reqStr(),
-    publishedAt: reqTs(),
-    isObservationOnly: reqBool(),
+    emittedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +508,32 @@ export const actionAdvanceIeFlowState = defineCreateObjectAction({
   objectType: objIeFlowState,
   apiName: "advance-ie-flow-state",
   displayName: "Advance IE Flow State",
-  description: "Transitions the information-exchange flow to the next pipeline stage (ingest → analyze → route → publish).",
+  description: "Transitions the information-exchange flow state machine to the next valid state in the observation pipeline.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    flowStage: reqStr(),
-    flowTimestamp: reqTs(),
-    isObservationOnly: reqBool(),
+    currentState: reqStr(),
+    previousState: reqStr(),
+    transitionCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishObservationArtifact = defineCreateObjectAction({
+  objectType: objSocialPublicationRecord,
+  apiName: "publish-observation-artifact",
+  displayName: "Publish Observation Artifact",
+  description: "Publishes an aggregate resilience observation artifact through the social-publication pipeline, enforcing aggregate-only posture (G5).",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    publicationTitle: reqStr(),
+    publicationBody: reqStr(),
+    publishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

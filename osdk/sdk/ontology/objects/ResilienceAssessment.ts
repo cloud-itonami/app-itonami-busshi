@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SupplyConcentrationObservation } from './SupplyConcentrationObservation.js';
 import type { KotobaDatomEntry } from './KotobaDatomEntry.js';
+import type { SocialPublicationRecord } from './SocialPublicationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +20,25 @@ import type {
 export namespace ResilienceAssessment {
   export type PropertyKeys =
     | 'assessmentTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'generationDepth'
     | 'governanceStatus'
-    | 'isObservationOnly'
-    | 'riskAxisVersion'
-    | 'riskScore'
-    | 'routedToResilience'
+    | 'isDeMonopolizationMap'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resilienceScore'
+    | 'riskAxis'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly datomEntries: KotobaDatomEntry.ObjectSet;
-    readonly sourceObservation: $SingleLinkAccessor<SupplyConcentrationObservation>;
+    readonly assessments: $SingleLinkAccessor<SupplyConcentrationObservation>;
+    readonly sourceAssessment: KotobaDatomEntry.ObjectSet;
+    readonly sourceAssessmentViaAssessmentPublication: SocialPublicationRecord.ObjectSet;
   }
 
   export interface Props {
@@ -43,6 +48,12 @@ export namespace ResilienceAssessment {
      *   display name: 'AssessmentTimestamp'
      */
     readonly assessmentTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +81,45 @@ export namespace ResilienceAssessment {
     /**
      *   property status: active
      *
+     *   display name: 'GenerationDepth'
+     */
+    readonly generationDepth: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsObservationOnly'
+     *   display name: 'IsDeMonopolizationMap'
      */
-    readonly isObservationOnly: $PropType['boolean'] | undefined;
+    readonly isDeMonopolizationMap: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskAxisVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly riskAxisVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly riskScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoutedToResilience'
+     *   display name: 'ResilienceScore'
      */
-    readonly routedToResilience: $PropType['boolean'] | undefined;
+    readonly resilienceScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RiskAxis'
+     */
+    readonly riskAxis: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +162,8 @@ export interface ResilienceAssessment extends $ObjectTypeDefinition {
     strictProps: ResilienceAssessment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResilienceAssessment';
-    description: 'A wellbecoming-risk assessment across generations, routed to the resilience plane; observation-only, never a forecast.';
-    displayName: 'Resilience Assessment (強靭性評価)';
+    description: 'A multi-generational (子・孫) wellbecoming risk assessment derived from supply concentration observations — a resilience map, never a target-list.';
+    displayName: 'Resilience Assessment';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +171,15 @@ export interface ResilienceAssessment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      datomEntries: $ObjectMetadata.Link<KotobaDatomEntry, true>;
-      sourceObservation: $ObjectMetadata.Link<SupplyConcentrationObservation, false>;
+      assessments: $ObjectMetadata.Link<SupplyConcentrationObservation, false>;
+      sourceAssessment: $ObjectMetadata.Link<KotobaDatomEntry, true>;
+      sourceAssessmentViaAssessmentPublication: $ObjectMetadata.Link<SocialPublicationRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +191,12 @@ export interface ResilienceAssessment extends $ObjectTypeDefinition {
        *   display name: 'AssessmentTimestamp'
        */
       assessmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +224,45 @@ export interface ResilienceAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GenerationDepth'
+       */
+      generationDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsObservationOnly'
+       *   display name: 'IsDeMonopolizationMap'
        */
-      isObservationOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeMonopolizationMap: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskAxisVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      riskAxisVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoutedToResilience'
+       *   display name: 'ResilienceScore'
        */
-      routedToResilience: $PropertyDef<'boolean', 'nullable', 'single'>;
+      resilienceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RiskAxis'
+       */
+      riskAxis: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
