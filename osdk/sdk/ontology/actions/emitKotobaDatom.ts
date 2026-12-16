@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitKotobaDatom {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,12 +29,6 @@ export namespace emitKotobaDatom {
       nullable: false;
       type: 'string';
     };
-    datomTimestamp: {
-      displayName: 'DatomTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     datomValue: {
       displayName: 'DatomValue';
       multiplicity: false;
@@ -40,6 +40,12 @@ export namespace emitKotobaDatom {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    emittedAt: {
+      displayName: 'EmittedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -59,14 +65,26 @@ export namespace emitKotobaDatom {
       nullable: false;
       type: 'string';
     };
-    isAggregate: {
-      displayName: 'IsAggregate';
+    isRoutedToResilience: {
+      displayName: 'IsRoutedToResilience';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    sourceComponent: {
-      displayName: 'SourceComponent';
+    meshTopic: {
+      displayName: 'MeshTopic';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,18 +104,20 @@ export namespace emitKotobaDatom {
   };
 
   /**
-   * Appends a new Datom fact to the kotoba log, mirroring an assertion about a commodity or observation into the Datomic/Datalog store.
+   * Emits a Datom entry into the Kotoba mesh log for cross-actor resilience routing via the KSE topic.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly datomAttribute: ActionParam.PrimitiveType<'string'>;
 
-    readonly datomTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly datomValue: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly emittedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -105,9 +125,13 @@ export namespace emitKotobaDatom {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAggregate?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRoutedToResilience?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly sourceComponent?: ActionParam.PrimitiveType<'string'> | null;
+    readonly meshTopic?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace emitKotobaDatom {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends a new Datom fact to the kotoba log, mirroring an assertion about a commodity or observation into the Datomic/Datalog store.
+     * Emits a Datom entry into the Kotoba mesh log for cross-actor resilience routing via the KSE topic.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitKotobaDatom.Params,
@@ -132,29 +156,32 @@ export namespace emitKotobaDatom {
 }
 
 /**
- * Appends a new Datom fact to the kotoba log, mirroring an assertion about a commodity or observation into the Datomic/Datalog store.
+ * Emits a Datom entry into the Kotoba mesh log for cross-actor resilience routing via the KSE topic.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} datomAttribute
- * @param {ActionParam.PrimitiveType<"timestamp">} datomTimestamp
  * @param {ActionParam.PrimitiveType<"string">} datomValue
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} emittedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAggregate]
- * @param {ActionParam.PrimitiveType<"string">} [sourceComponent]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRoutedToResilience]
+ * @param {ActionParam.PrimitiveType<"string">} [meshTopic]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitKotobaDatom extends ActionDefinition<emitKotobaDatom.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitKotobaDatom';
-    description: 'Appends a new Datom fact to the kotoba log, mirroring an assertion about a commodity or observation into the Datomic/Datalog store.';
+    description: 'Emits a Datom entry into the Kotoba mesh log for cross-actor resilience routing via the KSE topic.';
     displayName: 'Emit Kotoba Datom';
     modifiedEntities: {
       KotobaDatomEntry: {

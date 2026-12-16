@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaDatomEntry } from './KotobaDatomEntry.js';
+import type { ResilienceAssessment } from './ResilienceAssessment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace SocialPublicationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isObservationOnly'
-    | 'publicationChannel'
+    | 'isAggregateOnly'
+    | 'ontologyVerificationState'
+    | 'publicationBody'
     | 'publicationTitle'
     | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'reviewStatus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceDatom: $SingleLinkAccessor<KotobaDatomEntry>;
+    readonly publications: $SingleLinkAccessor<ResilienceAssessment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +77,21 @@ export namespace SocialPublicationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsObservationOnly'
+     *   display name: 'IsAggregateOnly'
      */
-    readonly isObservationOnly: $PropType['boolean'] | undefined;
+    readonly isAggregateOnly: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationChannel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publicationChannel: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublicationBody'
+     */
+    readonly publicationBody: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,6 +104,12 @@ export namespace SocialPublicationRecord {
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +158,8 @@ export interface SocialPublicationRecord extends $ObjectTypeDefinition {
     strictProps: SocialPublicationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SocialPublicationRecord';
-    description: 'A published social-publication artifact derived from busshi observations, governed by the social-publication dependency.';
-    displayName: 'Social Publication Record (社会公開記録)';
+    description: 'A record of aggregate resilience observations published through the social-publication pipeline for public-operations transparency.';
+    displayName: 'Social Publication Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +167,24 @@ export interface SocialPublicationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceDatom: $ObjectMetadata.Link<KotobaDatomEntry, false>;
+      publications: $ObjectMetadata.Link<ResilienceAssessment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +218,21 @@ export interface SocialPublicationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsObservationOnly'
+       *   display name: 'IsAggregateOnly'
        */
-      isObservationOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAggregateOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationChannel'
+       *   display name: 'OntologyVerificationState'
        */
-      publicationChannel: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublicationBody'
+       */
+      publicationBody: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +245,12 @@ export interface SocialPublicationRecord extends $ObjectTypeDefinition {
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

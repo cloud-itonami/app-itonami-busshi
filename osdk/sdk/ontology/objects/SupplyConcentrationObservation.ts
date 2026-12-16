@@ -19,26 +19,41 @@ import type {
 
 export namespace SupplyConcentrationObservation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'concentrationTrend'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generationDepth'
     | 'governanceStatus'
     | 'hhiScore'
-    | 'isResilienceMapEntry'
-    | 'observationTimestamp'
-    | 'observedRegion'
+    | 'isObservationOnly'
+    | 'observedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'topSupplierCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly commodity: $SingleLinkAccessor<CommodityMaterial>;
-    readonly flowState: $SingleLinkAccessor<IeFlowState>;
-    readonly informedAssessments: ResilienceAssessment.ObjectSet;
+    readonly observations: $SingleLinkAccessor<CommodityMaterial>;
+    readonly observationsRef4: $SingleLinkAccessor<IeFlowState>;
+    readonly sourceObservation: ResilienceAssessment.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConcentrationTrend'
+     */
+    readonly concentrationTrend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,12 +81,6 @@ export namespace SupplyConcentrationObservation {
     /**
      *   property status: active
      *
-     *   display name: 'GenerationDepth'
-     */
-    readonly generationDepth: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -84,21 +93,33 @@ export namespace SupplyConcentrationObservation {
     /**
      *   property status: active
      *
-     *   display name: 'IsResilienceMapEntry'
+     *   display name: 'IsObservationOnly'
      */
-    readonly isResilienceMapEntry: $PropType['boolean'] | undefined;
+    readonly isObservationOnly: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationTimestamp'
+     *   display name: 'ObservedAt'
      */
-    readonly observationTimestamp: $PropType['timestamp'] | undefined;
+    readonly observedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedRegion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observedRegion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TopSupplierCount'
+     */
+    readonly topSupplierCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface SupplyConcentrationObservation extends $ObjectTypeDefinition {
     strictProps: SupplyConcentrationObservation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SupplyConcentrationObservation';
-    description: 'A bounded, observation-only record of supply concentration metrics for a commodity material, never a trade signal or target-list entry.';
+    description: 'A bounded, observation-only record of supply concentration metrics for a commodity material — never a trade signal or target-list entry.';
     displayName: 'Supply Concentration Observation';
     icon: {
       type: 'blueprint';
@@ -153,20 +174,32 @@ export interface SupplyConcentrationObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      commodity: $ObjectMetadata.Link<CommodityMaterial, false>;
-      flowState: $ObjectMetadata.Link<IeFlowState, false>;
-      informedAssessments: $ObjectMetadata.Link<ResilienceAssessment, true>;
+      observations: $ObjectMetadata.Link<CommodityMaterial, false>;
+      observationsRef4: $ObjectMetadata.Link<IeFlowState, false>;
+      sourceObservation: $ObjectMetadata.Link<ResilienceAssessment, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConcentrationTrend'
+       */
+      concentrationTrend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,12 +227,6 @@ export interface SupplyConcentrationObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GenerationDepth'
-       */
-      generationDepth: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,21 +239,33 @@ export interface SupplyConcentrationObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsResilienceMapEntry'
+       *   display name: 'IsObservationOnly'
        */
-      isResilienceMapEntry: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isObservationOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationTimestamp'
+       *   display name: 'ObservedAt'
        */
-      observationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedRegion'
+       *   display name: 'OntologyVerificationState'
        */
-      observedRegion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TopSupplierCount'
+       */
+      topSupplierCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

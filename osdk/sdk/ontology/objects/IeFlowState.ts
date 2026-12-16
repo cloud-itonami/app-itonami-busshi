@@ -17,30 +17,45 @@ import type {
 
 export namespace IeFlowState {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentState'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'flowStage'
-    | 'flowTimestamp'
     | 'governanceStatus'
-    | 'isObservationOnly'
-    | 'meshComponentId'
-    | 'pipelineDepth'
+    | 'isFlowActive'
+    | 'lastTransitionAt'
+    | 'ontologyVerificationState'
+    | 'previousState'
+    | 'repositoryAnchorId'
+    | 'transitionCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly trackedObservations: SupplyConcentrationObservation.ObjectSet;
+    readonly flowState: SupplyConcentrationObservation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentState'
+     */
+    readonly currentState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,39 +77,45 @@ export namespace IeFlowState {
     /**
      *   property status: active
      *
-     *   display name: 'FlowStage'
-     */
-    readonly flowStage: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FlowTimestamp'
-     */
-    readonly flowTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsObservationOnly'
+     *   display name: 'IsFlowActive'
      */
-    readonly isObservationOnly: $PropType['boolean'] | undefined;
+    readonly isFlowActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeshComponentId'
+     *   display name: 'LastTransitionAt'
      */
-    readonly meshComponentId: $PropType['string'] | undefined;
+    readonly lastTransitionAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PipelineDepth'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pipelineDepth: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PreviousState'
+     */
+    readonly previousState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransitionCount'
+     */
+    readonly transitionCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +158,8 @@ export interface IeFlowState extends $ObjectTypeDefinition {
     strictProps: IeFlowState.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IeFlowState';
-    description: 'The state of an information-exchange flow within the busshi observatory, tracking observation pipeline progression.';
-    displayName: 'IE Flow State (情報流状態)';
+    description: 'State machine tracking the information-exchange flow lifecycle for busshi observation pipelines.';
+    displayName: 'IE Flow State';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface IeFlowState extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      trackedObservations: $ObjectMetadata.Link<SupplyConcentrationObservation, true>;
+      flowState: $ObjectMetadata.Link<SupplyConcentrationObservation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface IeFlowState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentState'
+       */
+      currentState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,39 +218,45 @@ export interface IeFlowState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowStage'
-       */
-      flowStage: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FlowTimestamp'
-       */
-      flowTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsObservationOnly'
+       *   display name: 'IsFlowActive'
        */
-      isObservationOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFlowActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeshComponentId'
+       *   display name: 'LastTransitionAt'
        */
-      meshComponentId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastTransitionAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PipelineDepth'
+       *   display name: 'OntologyVerificationState'
        */
-      pipelineDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PreviousState'
+       */
+      previousState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransitionCount'
+       */
+      transitionCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

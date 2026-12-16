@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ResilienceAssessment } from './ResilienceAssessment.js';
-import type { SocialPublicationRecord } from './SocialPublicationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,33 @@ import type {
 
 export namespace KotobaDatomEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'datomAttribute'
-    | 'datomTimestamp'
     | 'datomValue'
     | 'egressPermitted'
+    | 'emittedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAggregate'
-    | 'sourceComponent'
+    | 'isRoutedToResilience'
+    | 'meshTopic'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly publicationRecords: SocialPublicationRecord.ObjectSet;
-    readonly sourceAssessment: $SingleLinkAccessor<ResilienceAssessment>;
+    readonly datomEntries: $SingleLinkAccessor<ResilienceAssessment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,12 +59,6 @@ export namespace KotobaDatomEntry {
     /**
      *   property status: active
      *
-     *   display name: 'DatomTimestamp'
-     */
-    readonly datomTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'DatomValue'
      */
     readonly datomValue: $PropType['string'] | undefined;
@@ -67,6 +68,12 @@ export namespace KotobaDatomEntry {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EmittedAt'
+     */
+    readonly emittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +95,27 @@ export namespace KotobaDatomEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsAggregate'
+     *   display name: 'IsRoutedToResilience'
      */
-    readonly isAggregate: $PropType['boolean'] | undefined;
+    readonly isRoutedToResilience: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceComponent'
+     *   display name: 'MeshTopic'
      */
-    readonly sourceComponent: $PropType['string'] | undefined;
+    readonly meshTopic: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface KotobaDatomEntry extends $ObjectTypeDefinition {
     strictProps: KotobaDatomEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaDatomEntry';
-    description: 'A single Datom fact in the kotoba log, representing an assertion about a commodity or observation.';
+    description: 'A single Datom log entry emitted into the Kotoba mesh for cross-actor resilience routing.';
     displayName: 'Kotoba Datom Entry';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface KotobaDatomEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      publicationRecords: $ObjectMetadata.Link<SocialPublicationRecord, true>;
-      sourceAssessment: $ObjectMetadata.Link<ResilienceAssessment, false>;
+      datomEntries: $ObjectMetadata.Link<ResilienceAssessment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,12 +200,6 @@ export interface KotobaDatomEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DatomTimestamp'
-       */
-      datomTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'DatomValue'
        */
       datomValue: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,6 +209,12 @@ export interface KotobaDatomEntry extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EmittedAt'
+       */
+      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +236,27 @@ export interface KotobaDatomEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAggregate'
+       *   display name: 'IsRoutedToResilience'
        */
-      isAggregate: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRoutedToResilience: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceComponent'
+       *   display name: 'MeshTopic'
        */
-      sourceComponent: $PropertyDef<'string', 'nullable', 'single'>;
+      meshTopic: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

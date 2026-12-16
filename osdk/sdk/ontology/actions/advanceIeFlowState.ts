@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceIeFlowState {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    currentState: {
+      displayName: 'CurrentState';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,40 +47,46 @@ export namespace advanceIeFlowState {
       nullable: false;
       type: 'string';
     };
-    flowStage: {
-      displayName: 'FlowStage';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    flowTimestamp: {
-      displayName: 'FlowTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isObservationOnly: {
-      displayName: 'IsObservationOnly';
+    isFlowActive: {
+      displayName: 'IsFlowActive';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    meshComponentId: {
-      displayName: 'MeshComponentId';
+    lastTransitionAt: {
+      displayName: 'LastTransitionAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    pipelineDepth: {
-      displayName: 'PipelineDepth';
+    previousState: {
+      displayName: 'PreviousState';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    transitionCount: {
+      displayName: 'TransitionCount';
+      multiplicity: false;
+      nullable: false;
       type: 'integer';
     };
     updatedAt: {
@@ -86,10 +104,14 @@ export namespace advanceIeFlowState {
   };
 
   /**
-   * Transitions the information-exchange flow to the next pipeline stage (ingest → analyze → route → publish).
+   * Transitions the information-exchange flow state machine to the next valid state in the observation pipeline.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly currentState: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,17 +119,19 @@ export namespace advanceIeFlowState {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly flowStage: ActionParam.PrimitiveType<'string'>;
-
-    readonly flowTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isObservationOnly: ActionParam.PrimitiveType<'boolean'>;
+    readonly isFlowActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly meshComponentId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastTransitionAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly pipelineDepth?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly previousState: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly transitionCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace advanceIeFlowState {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions the information-exchange flow to the next pipeline stage (ingest → analyze → route → publish).
+     * Transitions the information-exchange flow state machine to the next valid state in the observation pipeline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceIeFlowState.Params,
@@ -132,29 +156,32 @@ export namespace advanceIeFlowState {
 }
 
 /**
- * Transitions the information-exchange flow to the next pipeline stage (ingest → analyze → route → publish).
+ * Transitions the information-exchange flow state machine to the next valid state in the observation pipeline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} currentState
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} flowStage
- * @param {ActionParam.PrimitiveType<"timestamp">} flowTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isObservationOnly
- * @param {ActionParam.PrimitiveType<"string">} [meshComponentId]
- * @param {ActionParam.PrimitiveType<"integer">} [pipelineDepth]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFlowActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastTransitionAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} previousState
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} transitionCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceIeFlowState extends ActionDefinition<advanceIeFlowState.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceIeFlowState';
-    description: 'Transitions the information-exchange flow to the next pipeline stage (ingest → analyze → route → publish).';
+    description: 'Transitions the information-exchange flow state machine to the next valid state in the observation pipeline.';
     displayName: 'Advance IE Flow State';
     modifiedEntities: {
       IeFlowState: {

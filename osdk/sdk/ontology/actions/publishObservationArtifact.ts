@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishObservationArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,16 +47,22 @@ export namespace publishObservationArtifact {
       nullable: false;
       type: 'string';
     };
-    isObservationOnly: {
-      displayName: 'IsObservationOnly';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    publicationChannel: {
-      displayName: 'PublicationChannel';
+    isAggregateOnly: {
+      displayName: 'IsAggregateOnly';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publicationBody: {
+      displayName: 'PublicationBody';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     publicationTitle: {
@@ -64,6 +76,12 @@ export namespace publishObservationArtifact {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     reviewStatus: {
       displayName: 'ReviewStatus';
@@ -86,9 +104,11 @@ export namespace publishObservationArtifact {
   };
 
   /**
-   * Creates a social-publication record from approved Datom entries, governed by the social-publication dependency. Observation-only output.
+   * Publishes an aggregate resilience observation artifact through the social-publication pipeline, enforcing aggregate-only posture (G5).
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,13 +119,17 @@ export namespace publishObservationArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isObservationOnly: ActionParam.PrimitiveType<'boolean'>;
+    readonly isAggregateOnly?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly publicationChannel?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publicationBody: ActionParam.PrimitiveType<'string'>;
 
     readonly publicationTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly reviewStatus?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -117,7 +141,7 @@ export namespace publishObservationArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a social-publication record from approved Datom entries, governed by the social-publication dependency. Observation-only output.
+     * Publishes an aggregate resilience observation artifact through the social-publication pipeline, enforcing aggregate-only posture (G5).
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishObservationArtifact.Params,
@@ -132,21 +156,24 @@ export namespace publishObservationArtifact {
 }
 
 /**
- * Creates a social-publication record from approved Datom entries, governed by the social-publication dependency. Observation-only output.
+ * Publishes an aggregate resilience observation artifact through the social-publication pipeline, enforcing aggregate-only posture (G5).
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isObservationOnly
- * @param {ActionParam.PrimitiveType<"string">} [publicationChannel]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAggregateOnly]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} publicationBody
  * @param {ActionParam.PrimitiveType<"string">} publicationTitle
  * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [reviewStatus]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace publishObservationArtifact {
 export interface publishObservationArtifact extends ActionDefinition<publishObservationArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishObservationArtifact';
-    description: 'Creates a social-publication record from approved Datom entries, governed by the social-publication dependency. Observation-only output.';
+    description: 'Publishes an aggregate resilience observation artifact through the social-publication pipeline, enforcing aggregate-only posture (G5).';
     displayName: 'Publish Observation Artifact';
     modifiedEntities: {
       SocialPublicationRecord: {

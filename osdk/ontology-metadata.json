@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-ie-flow-state": {
       "apiName": "advance-ie-flow-state",
-      "description": "Transitions the information-exchange flow to the next pipeline stage (ingest → analyze → route → publish).",
+      "description": "Transitions the information-exchange flow state machine to the next valid state in the observation pipeline.",
       "displayName": "Advance IE Flow State",
       "operations": [
         {
@@ -11,12 +11,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "currentState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CurrentState",
           "required": true,
           "typeClasses": []
         },
@@ -65,24 +83,6 @@
             }
           }
         },
-        "flowStage": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FlowStage",
-          "required": true,
-          "typeClasses": []
-        },
-        "flowTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FlowTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -118,31 +118,58 @@
             }
           }
         },
-        "isObservationOnly": {
+        "isFlowActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsObservationOnly",
-          "required": true,
+          "displayName": "IsFlowActive",
+          "required": false,
           "typeClasses": []
         },
-        "meshComponentId": {
+        "lastTransitionAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastTransitionAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MeshComponentId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "pipelineDepth": {
+        "previousState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PreviousState",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "transitionCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PipelineDepth",
-          "required": false,
+          "displayName": "TransitionCount",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "compute-resilience-assessment": {
       "apiName": "compute-resilience-assessment",
-      "description": "Derives a multi-generational wellbecoming-risk assessment from linked observations. Observation-only; never produces a forecast.",
+      "description": "Computes a multi-generational resilience assessment from linked supply concentration observations, producing a de-monopolization map (G2).",
       "displayName": "Compute Resilience Assessment",
       "operations": [
         {
@@ -184,501 +211,18 @@
           },
           "description": "",
           "displayName": "AssessmentTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isObservationOnly": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsObservationOnly",
-          "required": true,
-          "typeClasses": []
-        },
-        "riskAxisVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RiskAxisVersion",
           "required": false,
           "typeClasses": []
         },
-        "riskScore": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RiskScore",
-          "required": true,
-          "typeClasses": []
-        },
-        "routedToResilience": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "RoutedToResilience",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.compute-resilience-assessment",
-      "status": "ACTIVE"
-    },
-    "emit-kotoba-datom": {
-      "apiName": "emit-kotoba-datom",
-      "description": "Appends a new Datom fact to the kotoba log, mirroring an assertion about a commodity or observation into the Datomic/Datalog store.",
-      "displayName": "Emit Kotoba Datom",
-      "operations": [
-        {
-          "objectTypeApiName": "KotobaDatomEntry",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "datomAttribute": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DatomAttribute",
-          "required": true,
-          "typeClasses": []
-        },
-        "datomTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DatomTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "datomValue": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DatomValue",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isAggregate": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAggregate",
-          "required": false,
-          "typeClasses": []
-        },
-        "sourceComponent": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceComponent",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.emit-kotoba-datom",
-      "status": "ACTIVE"
-    },
-    "publish-observation-artifact": {
-      "apiName": "publish-observation-artifact",
-      "description": "Creates a social-publication record from approved Datom entries, governed by the social-publication dependency. Observation-only output.",
-      "displayName": "Publish Observation Artifact",
-      "operations": [
-        {
-          "objectTypeApiName": "SocialPublicationRecord",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isObservationOnly": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsObservationOnly",
-          "required": true,
-          "typeClasses": []
-        },
-        "publicationChannel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationChannel",
-          "required": false,
-          "typeClasses": []
-        },
-        "publicationTitle": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "publishedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PublishedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "reviewStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ReviewStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.publish-observation-artifact",
-      "status": "ACTIVE"
-    },
-    "record-commodity-observation": {
-      "apiName": "record-commodity-observation",
-      "description": "Creates a new bounded, observation-only supply-concentration record for a commodity material. Enforces G1 (never trades) and G2 (resilience map, never target-list).",
-      "displayName": "Record Commodity Observation",
-      "operations": [
-        {
-          "objectTypeApiName": "SupplyConcentrationObservation",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -739,8 +283,581 @@
           },
           "description": "",
           "displayName": "GenerationDepth",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isDeMonopolizationMap": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsDeMonopolizationMap",
           "required": false,
           "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resilienceScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ResilienceScore",
+          "required": true,
+          "typeClasses": []
+        },
+        "riskAxis": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RiskAxis",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.compute-resilience-assessment",
+      "status": "ACTIVE"
+    },
+    "emit-kotoba-datom": {
+      "apiName": "emit-kotoba-datom",
+      "description": "Emits a Datom entry into the Kotoba mesh log for cross-actor resilience routing via the KSE topic.",
+      "displayName": "Emit Kotoba Datom",
+      "operations": [
+        {
+          "objectTypeApiName": "KotobaDatomEntry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "datomAttribute": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DatomAttribute",
+          "required": true,
+          "typeClasses": []
+        },
+        "datomValue": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DatomValue",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "emittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EmittedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isRoutedToResilience": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsRoutedToResilience",
+          "required": false,
+          "typeClasses": []
+        },
+        "meshTopic": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MeshTopic",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.emit-kotoba-datom",
+      "status": "ACTIVE"
+    },
+    "publish-observation-artifact": {
+      "apiName": "publish-observation-artifact",
+      "description": "Publishes an aggregate resilience observation artifact through the social-publication pipeline, enforcing aggregate-only posture (G5).",
+      "displayName": "Publish Observation Artifact",
+      "operations": [
+        {
+          "objectTypeApiName": "SocialPublicationRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isAggregateOnly": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsAggregateOnly",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "publicationBody": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PublicationBody",
+          "required": true,
+          "typeClasses": []
+        },
+        "publicationTitle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PublicationTitle",
+          "required": true,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReviewStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.publish-observation-artifact",
+      "status": "ACTIVE"
+    },
+    "record-commodity-observation": {
+      "apiName": "record-commodity-observation",
+      "description": "Records a new supply concentration observation for a commodity material, enforcing observation-only constitutional constraints (G1).",
+      "displayName": "Record Commodity Observation",
+      "operations": [
+        {
+          "objectTypeApiName": "SupplyConcentrationObservation",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "concentrationTrend": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConcentrationTrend",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
         },
         "governanceStatus": {
           "dataType": {
@@ -786,30 +903,48 @@
           "required": true,
           "typeClasses": []
         },
-        "isResilienceMapEntry": {
+        "isObservationOnly": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsResilienceMapEntry",
+          "displayName": "IsObservationOnly",
           "required": false,
           "typeClasses": []
         },
-        "observationTimestamp": {
+        "observedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ObservationTimestamp",
-          "required": true,
+          "displayName": "ObservedAt",
+          "required": false,
           "typeClasses": []
         },
-        "observedRegion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ObservedRegion",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "topSupplierCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TopSupplierCount",
           "required": true,
           "typeClasses": []
         },
@@ -838,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-busshi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CommodityMaterial": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,11 +1084,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "observations",
+          "apiName": "materialRecord",
           "cardinality": "MANY",
-          "displayName": "observations",
-          "linkTypeRid": "ri.CommodityMaterial.commodity-has-observation.SupplyConcentrationObservation",
+          "displayName": "materialRecord",
+          "linkTypeRid": "ri.CommodityMaterial.material-observations.SupplyConcentrationObservation",
           "objectTypeApiName": "SupplyConcentrationObservation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.busshi-commodity-observatory-to-repository-anchor.CommodityMaterial",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.busshi-commodity-observatory-to-canonical-parent.CommodityMaterial",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -969,8 +1114,8 @@
         "aliases": [],
         "apiName": "CommodityMaterial",
         "datasources": [],
-        "description": "A canonical commodity or raw-materials entity keyed on the material, classified by commodity class (precious-metal, rare-metal, energy, agricultural-softs).",
-        "displayName": "Commodity Material (物資)",
+        "description": "A tracked commodity or raw material (gold, silver, rare metals, energy, agricultural softs) keyed on material identity.",
+        "displayName": "Commodity Material",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -979,12 +1124,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "commodityClass": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CommodityClass",
-            "rid": "ri.CommodityMaterial.commodityClass",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CommodityMaterial.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1051,12 +1196,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRepresentative": {
+          "isicCode": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsRepresentative",
-            "rid": "ri.CommodityMaterial.isRepresentative",
+            "displayName": "IsicCode",
+            "rid": "ri.CommodityMaterial.isicCode",
             "status": {
               "type": "active"
             },
@@ -1075,6 +1220,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "materialCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MaterialCategory",
+            "rid": "ri.CommodityMaterial.materialCategory",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "materialName": {
             "dataType": {
               "type": "string"
@@ -1087,12 +1244,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "materialRomaji": {
+          "observationCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ObservationCount",
+            "rid": "ri.CommodityMaterial.observationCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MaterialRomaji",
-            "rid": "ri.CommodityMaterial.materialRomaji",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CommodityMaterial.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CommodityMaterial.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1133,7 +1314,7 @@
     "IeFlowState": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,10 +1323,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "trackedObservations",
+          "apiName": "flowState",
           "cardinality": "MANY",
-          "displayName": "trackedObservations",
-          "linkTypeRid": "ri.IeFlowState.flow-tracks-observation.SupplyConcentrationObservation",
+          "displayName": "flowState",
+          "linkTypeRid": "ri.IeFlowState.flow-state-observations.SupplyConcentrationObservation",
           "objectTypeApiName": "SupplyConcentrationObservation",
           "status": "ACTIVE"
         }
@@ -1154,8 +1335,8 @@
         "aliases": [],
         "apiName": "IeFlowState",
         "datasources": [],
-        "description": "The state of an information-exchange flow within the busshi observatory, tracking observation pipeline progression.",
-        "displayName": "IE Flow State (情報流状態)",
+        "description": "State machine tracking the information-exchange flow lifecycle for busshi observation pipelines.",
+        "displayName": "IE Flow State",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1164,12 +1345,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IeFlowState.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.IeFlowState.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CurrentState",
+            "rid": "ri.IeFlowState.currentState",
             "status": {
               "type": "active"
             },
@@ -1212,30 +1417,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "flowStage": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FlowStage",
-            "rid": "ri.IeFlowState.flowStage",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "flowTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FlowTimestamp",
-            "rid": "ri.IeFlowState.flowTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1248,36 +1429,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isObservationOnly": {
+          "isFlowActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsObservationOnly",
-            "rid": "ri.IeFlowState.isObservationOnly",
+            "displayName": "IsFlowActive",
+            "rid": "ri.IeFlowState.isFlowActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "meshComponentId": {
+          "lastTransitionAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastTransitionAt",
+            "rid": "ri.IeFlowState.lastTransitionAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MeshComponentId",
-            "rid": "ri.IeFlowState.meshComponentId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IeFlowState.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pipelineDepth": {
+          "previousState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PreviousState",
+            "rid": "ri.IeFlowState.previousState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IeFlowState.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transitionCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PipelineDepth",
-            "rid": "ri.IeFlowState.pipelineDepth",
+            "displayName": "TransitionCount",
+            "rid": "ri.IeFlowState.transitionCount",
             "status": {
               "type": "active"
             },
@@ -1318,7 +1535,7 @@
     "KotobaDatomEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1327,20 +1544,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceAssessment",
+          "apiName": "datomEntries",
           "cardinality": "ONE",
-          "displayName": "sourceAssessment",
+          "displayName": "datomEntries",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ResilienceAssessment.assessment-recorded-as-datom.KotobaDatomEntry",
+          "linkTypeRid": "ri.ResilienceAssessment.assessment-datom-emission.KotobaDatomEntry",
           "objectTypeApiName": "ResilienceAssessment",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "publicationRecords",
-          "cardinality": "MANY",
-          "displayName": "publicationRecords",
-          "linkTypeRid": "ri.KotobaDatomEntry.datom-feeds-publication.SocialPublicationRecord",
-          "objectTypeApiName": "SocialPublicationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1348,7 +1557,7 @@
         "aliases": [],
         "apiName": "KotobaDatomEntry",
         "datasources": [],
-        "description": "A single Datom fact in the kotoba log, representing an assertion about a commodity or observation.",
+        "description": "A single Datom log entry emitted into the Kotoba mesh for cross-actor resilience routing.",
         "displayName": "Kotoba Datom Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1358,6 +1567,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaDatomEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1382,18 +1603,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "datomTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DatomTimestamp",
-            "rid": "ri.KotobaDatomEntry.datomTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "datomValue": {
             "dataType": {
               "type": "string"
@@ -1412,6 +1621,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KotobaDatomEntry.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "emittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EmittedAt",
+            "rid": "ri.KotobaDatomEntry.emittedAt",
             "status": {
               "type": "active"
             },
@@ -1454,24 +1675,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAggregate": {
+          "isRoutedToResilience": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAggregate",
-            "rid": "ri.KotobaDatomEntry.isAggregate",
+            "displayName": "IsRoutedToResilience",
+            "rid": "ri.KotobaDatomEntry.isRoutedToResilience",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceComponent": {
+          "meshTopic": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceComponent",
-            "rid": "ri.KotobaDatomEntry.sourceComponent",
+            "displayName": "MeshTopic",
+            "rid": "ri.KotobaDatomEntry.meshTopic",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaDatomEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaDatomEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1512,7 +1757,7 @@
     "ResilienceAssessment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1521,20 +1766,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceObservation",
+          "apiName": "assessments",
           "cardinality": "ONE",
-          "displayName": "sourceObservation",
+          "displayName": "assessments",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SupplyConcentrationObservation.observation-informs-assessment.ResilienceAssessment",
+          "linkTypeRid": "ri.SupplyConcentrationObservation.observation-assessment.ResilienceAssessment",
           "objectTypeApiName": "SupplyConcentrationObservation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "datomEntries",
+          "apiName": "sourceAssessment",
           "cardinality": "MANY",
-          "displayName": "datomEntries",
-          "linkTypeRid": "ri.ResilienceAssessment.assessment-recorded-as-datom.KotobaDatomEntry",
+          "displayName": "sourceAssessment",
+          "linkTypeRid": "ri.ResilienceAssessment.assessment-datom-emission.KotobaDatomEntry",
           "objectTypeApiName": "KotobaDatomEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceAssessmentViaAssessmentPublication",
+          "cardinality": "MANY",
+          "displayName": "sourceAssessmentViaAssessmentPublication",
+          "linkTypeRid": "ri.ResilienceAssessment.assessment-publication.SocialPublicationRecord",
+          "objectTypeApiName": "SocialPublicationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1542,8 +1795,8 @@
         "aliases": [],
         "apiName": "ResilienceAssessment",
         "datasources": [],
-        "description": "A wellbecoming-risk assessment across generations, routed to the resilience plane; observation-only, never a forecast.",
-        "displayName": "Resilience Assessment (強靭性評価)",
+        "description": "A multi-generational (子・孫) wellbecoming risk assessment derived from supply concentration observations — a resilience map, never a target-list.",
+        "displayName": "Resilience Assessment",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1558,6 +1811,18 @@
             },
             "displayName": "AssessmentTimestamp",
             "rid": "ri.ResilienceAssessment.assessmentTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResilienceAssessment.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1612,6 +1877,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "generationDepth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "GenerationDepth",
+            "rid": "ri.ResilienceAssessment.generationDepth",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1624,48 +1901,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isObservationOnly": {
+          "isDeMonopolizationMap": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsObservationOnly",
-            "rid": "ri.ResilienceAssessment.isObservationOnly",
+            "displayName": "IsDeMonopolizationMap",
+            "rid": "ri.ResilienceAssessment.isDeMonopolizationMap",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "riskAxisVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RiskAxisVersion",
-            "rid": "ri.ResilienceAssessment.riskAxisVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResilienceAssessment.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "riskScore": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResilienceAssessment.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resilienceScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "RiskScore",
-            "rid": "ri.ResilienceAssessment.riskScore",
+            "displayName": "ResilienceScore",
+            "rid": "ri.ResilienceAssessment.resilienceScore",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "routedToResilience": {
+          "riskAxis": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "RoutedToResilience",
-            "rid": "ri.ResilienceAssessment.routedToResilience",
+            "displayName": "RiskAxis",
+            "rid": "ri.ResilienceAssessment.riskAxis",
             "status": {
               "type": "active"
             },
@@ -1706,7 +1995,7 @@
     "SocialPublicationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1715,12 +2004,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceDatom",
+          "apiName": "publications",
           "cardinality": "ONE",
-          "displayName": "sourceDatom",
+          "displayName": "publications",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaDatomEntry.datom-feeds-publication.SocialPublicationRecord",
-          "objectTypeApiName": "KotobaDatomEntry",
+          "linkTypeRid": "ri.ResilienceAssessment.assessment-publication.SocialPublicationRecord",
+          "objectTypeApiName": "ResilienceAssessment",
           "status": "ACTIVE"
         }
       ],
@@ -1728,8 +2017,8 @@
         "aliases": [],
         "apiName": "SocialPublicationRecord",
         "datasources": [],
-        "description": "A published social-publication artifact derived from busshi observations, governed by the social-publication dependency.",
-        "displayName": "Social Publication Record (社会公開記録)",
+        "description": "A record of aggregate resilience observations published through the social-publication pipeline for public-operations transparency.",
+        "displayName": "Social Publication Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1738,6 +2027,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialPublicationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1798,24 +2099,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isObservationOnly": {
+          "isAggregateOnly": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsObservationOnly",
-            "rid": "ri.SocialPublicationRecord.isObservationOnly",
+            "displayName": "IsAggregateOnly",
+            "rid": "ri.SocialPublicationRecord.isAggregateOnly",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationChannel": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicationChannel",
-            "rid": "ri.SocialPublicationRecord.publicationChannel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialPublicationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publicationBody": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PublicationBody",
+            "rid": "ri.SocialPublicationRecord.publicationBody",
             "status": {
               "type": "active"
             },
@@ -1840,6 +2153,18 @@
             },
             "displayName": "PublishedAt",
             "rid": "ri.SocialPublicationRecord.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialPublicationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1892,7 +2217,7 @@
     "SupplyConcentrationObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1901,28 +2226,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "commodity",
+          "apiName": "observations",
           "cardinality": "ONE",
-          "displayName": "commodity",
+          "displayName": "observations",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CommodityMaterial.commodity-has-observation.SupplyConcentrationObservation",
+          "linkTypeRid": "ri.CommodityMaterial.material-observations.SupplyConcentrationObservation",
           "objectTypeApiName": "CommodityMaterial",
           "status": "ACTIVE"
         },
         {
-          "apiName": "informedAssessments",
+          "apiName": "sourceObservation",
           "cardinality": "MANY",
-          "displayName": "informedAssessments",
-          "linkTypeRid": "ri.SupplyConcentrationObservation.observation-informs-assessment.ResilienceAssessment",
+          "displayName": "sourceObservation",
+          "linkTypeRid": "ri.SupplyConcentrationObservation.observation-assessment.ResilienceAssessment",
           "objectTypeApiName": "ResilienceAssessment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "flowState",
+          "apiName": "observationsRef4",
           "cardinality": "ONE",
-          "displayName": "flowState",
+          "displayName": "observationsRef4",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.IeFlowState.flow-tracks-observation.SupplyConcentrationObservation",
+          "linkTypeRid": "ri.IeFlowState.flow-state-observations.SupplyConcentrationObservation",
           "objectTypeApiName": "IeFlowState",
           "status": "ACTIVE"
         }
@@ -1931,7 +2256,7 @@
         "aliases": [],
         "apiName": "SupplyConcentrationObservation",
         "datasources": [],
-        "description": "A bounded, observation-only record of supply concentration metrics for a commodity material, never a trade signal or target-list entry.",
+        "description": "A bounded, observation-only record of supply concentration metrics for a commodity material — never a trade signal or target-list entry.",
         "displayName": "Supply Concentration Observation",
         "icon": {
           "color": "#2D72D2",
@@ -1941,6 +2266,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SupplyConcentrationObservation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "concentrationTrend": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConcentrationTrend",
+            "rid": "ri.SupplyConcentrationObservation.concentrationTrend",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1989,18 +2338,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "generationDepth": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "GenerationDepth",
-            "rid": "ri.SupplyConcentrationObservation.generationDepth",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2025,36 +2362,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isResilienceMapEntry": {
+          "isObservationOnly": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsResilienceMapEntry",
-            "rid": "ri.SupplyConcentrationObservation.isResilienceMapEntry",
+            "displayName": "IsObservationOnly",
+            "rid": "ri.SupplyConcentrationObservation.isObservationOnly",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationTimestamp": {
+          "observedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ObservationTimestamp",
-            "rid": "ri.SupplyConcentrationObservation.observationTimestamp",
+            "displayName": "ObservedAt",
+            "rid": "ri.SupplyConcentrationObservation.observedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observedRegion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObservedRegion",
-            "rid": "ri.SupplyConcentrationObservation.observedRegion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SupplyConcentrationObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SupplyConcentrationObservation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "topSupplierCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TopSupplierCount",
+            "rid": "ri.SupplyConcentrationObservation.topSupplierCount",
             "status": {
               "type": "active"
             },
@@ -2091,54 +2452,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "busshiCommodityObservatoryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "busshiCommodityObservatoryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.busshi-commodity-observatory-to-repository-anchor.CommodityMaterial",
+          "objectTypeApiName": "CommodityMaterial",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "busshiCommodityObservatoryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "busshiCommodityObservatoryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.busshi-commodity-observatory-to-canonical-parent.CommodityMaterial",
+          "objectTypeApiName": "CommodityMaterial",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiBusshi",
-    "description": "A governed, observation-only ontology that mirrors world commodity and raw-materials supply concentration and multi-generational resilience risk into the kotoba Datom log.",
+    "description": "A governed observation-only ontology for tracking world commodity and raw-material supply concentration, resilience assessments, and Kotoba Datom emissions across the Itonami public-operations plane.",
     "displayName": "Busshi Commodity Observatory",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-busshi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

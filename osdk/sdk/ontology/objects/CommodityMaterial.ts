@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SupplyConcentrationObservation } from './SupplyConcentrationObservation.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +19,35 @@ import type {
 
 export namespace CommodityMaterial {
   export type PropertyKeys =
-    | 'commodityClass'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRepresentative'
+    | 'isicCode'
     | 'lastObservedAt'
+    | 'materialCategory'
     | 'materialName'
-    | 'materialRomaji'
+    | 'observationCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observations: SupplyConcentrationObservation.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly materialRecord: SupplyConcentrationObservation.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CommodityClass'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly commodityClass: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +81,9 @@ export namespace CommodityMaterial {
     /**
      *   property status: active
      *
-     *   display name: 'IsRepresentative'
+     *   display name: 'IsicCode'
      */
-    readonly isRepresentative: $PropType['boolean'] | undefined;
+    readonly isicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +93,33 @@ export namespace CommodityMaterial {
     /**
      *   property status: active
      *
+     *   display name: 'MaterialCategory'
+     */
+    readonly materialCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'MaterialName'
      */
     readonly materialName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaterialRomaji'
+     *   display name: 'ObservationCount'
      */
-    readonly materialRomaji: $PropType['string'] | undefined;
+    readonly observationCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +162,8 @@ export interface CommodityMaterial extends $ObjectTypeDefinition {
     strictProps: CommodityMaterial.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CommodityMaterial';
-    description: 'A canonical commodity or raw-materials entity keyed on the material, classified by commodity class (precious-metal, rare-metal, energy, agricultural-softs).';
-    displayName: 'Commodity Material (物資)';
+    description: 'A tracked commodity or raw material (gold, silver, rare metals, energy, agricultural softs) keyed on material identity.';
+    displayName: 'Commodity Material';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +171,15 @@ export interface CommodityMaterial extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observations: $ObjectMetadata.Link<SupplyConcentrationObservation, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      materialRecord: $ObjectMetadata.Link<SupplyConcentrationObservation, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +188,9 @@ export interface CommodityMaterial extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CommodityClass'
+       *   display name: 'CanonicalTargetId'
        */
-      commodityClass: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +224,9 @@ export interface CommodityMaterial extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRepresentative'
+       *   display name: 'IsicCode'
        */
-      isRepresentative: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,33 @@ export interface CommodityMaterial extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'MaterialCategory'
+       */
+      materialCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'MaterialName'
        */
       materialName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaterialRomaji'
+       *   display name: 'ObservationCount'
        */
-      materialRomaji: $PropertyDef<'string', 'nullable', 'single'>;
+      observationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
